@@ -1,75 +1,107 @@
-# OSX
-#
+# ══════════════════════════════════════════════════════════════
+#  SSYNC — .gitignore
+#  React Native + Android + iOS + C++/Native + Node.js
+# ══════════════════════════════════════════════════════════════
+
+# ── OS files ──────────────────────────────────────────────────
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
 
-# Xcode
-#
-build/
-*.pbxuser
-!default.pbxuser
-*.mode1v3
-!default.mode1v3
-*.mode2v3
-!default.mode2v3
-*.perspectivev3
-!default.perspectivev3
-xcuserdata
-*.xccheckout
-*.moved-aside
-DerivedData
-*.hmap
-*.ipa
-*.xcuserstate
-**/.xcode.env.local
-
-# Android/IntelliJ
-#
-build/
-.idea
-.gradle
-local.properties
-*.iml
-*.hprof
-.cxx/
-*.keystore
-!debug.keystore
-.kotlin/
-
-# node.js
-#
+# ── Node / npm / yarn ────────────────────────────────────────
 node_modules/
-npm-debug.log
-yarn-error.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.yarn/
+.pnp.*
+package-lock.json
 
-# fastlane
-#
-# It is recommended to not store the screenshots in the git repo. Instead, use fastlane to re-generate the
-# screenshots whenever they are needed.
-# For more information about the recommended setup visit:
-# https://docs.fastlane.tools/best-practices/source-control/
-
-**/fastlane/report.xml
-**/fastlane/Preview.html
-**/fastlane/screenshots
-**/fastlane/test_output
-
-# Bundle artifact
-*.jsbundle
-
-# Ruby / CocoaPods
-**/Pods/
-/vendor/bundle/
-
-# Temporary files created by Metro to check the health of the file watcher
+# ── React Native ──────────────────────────────────────────────
+.expo/
 .metro-health-check*
+metro-cache/
+.bundle/
 
-# testing
-/coverage
+# ── Android ───────────────────────────────────────────────────
+android/.gradle/
+android/app/build/
+android/build/
+android/captures/
+android/local.properties
+android/gradle/
+android/gradlew
+android/gradlew.bat
+*.apk
+*.aab
+*.dex
+*.class
+*.hprof
 
-# Yarn
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/sdks
-!.yarn/versions
+# Android signing
+*.jks
+*.keystore
+!android/app/debug.keystore
+
+# CMake build artifacts
+android/app/.cxx/
+android/app/.externalNativeBuild/
+.cxx/
+
+# ── iOS ───────────────────────────────────────────────────────
+ios/Pods/
+ios/build/
+ios/*.xcworkspace
+ios/*.xcodeproj/xcuserdata/
+ios/*.xcodeproj/project.xcworkspace/xcshareddata/
+ios/DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# ── C++ / Native build ───────────────────────────────────────
+*.o
+*.obj
+*.so
+*.dylib
+*.a
+*.lib
+*.dll
+*.exe
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+
+# ── ML / TFLite models ───────────────────────────────────────
+# Keep the model in assets, ignore training artifacts
+*.h5
+*.pb
+*.savedmodel/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# ── IDE ───────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.iml
+
+# ── Environment / secrets ────────────────────────────────────
+.env
+.env.local
+.env.production
+*.pem
+
+# ── Build output ──────────────────────────────────────────────
+dist/
+out/
+build/
+*.log

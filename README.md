@@ -1,97 +1,261 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+<div align="center">
 
-# Getting Started
+# 🎧 SSYNC — Audio Augmented Reality
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+**Real-time AI-powered sound discovery and mixing on your phone**
 
-## Step 1: Start Metro
+[![React Native](https://img.shields.io/badge/React%20Native-0.84-61dafb?logo=react)](https://reactnative.dev/)
+[![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android)](https://developer.android.com/)
+[![C++](https://img.shields.io/badge/C%2B%2B-17-blue?logo=cplusplus)](https://isocpp.org/)
+[![TFLite](https://img.shields.io/badge/TFLite-ML-FF6F00?logo=tensorflow)](https://www.tensorflow.org/lite)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+<img src="https://img.shields.io/badge/Status-MVP-yellow" alt="Status"/>
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+---
 
-```sh
-# Using npm
-npm start
+*SSYNC listens to the world through your phone's microphone, identifies environmental sounds using spectral AI analysis, and lets you control the volume of each discovered sound category in real-time — like a DJ mixer for reality.*
 
-# OR using Yarn
-yarn start
+[🇹🇷 Türkçe README](README_TR.md)
+
+</div>
+
+---
+
+## 🌟 Features
+
+### 🔍 Discovery Mode
+- **No hardcoded categories** — the AI discovers sounds dynamically
+- Real-time spectral analysis identifies: Speech, Singing, Music, Traffic, Bird Song, Wind, Engine Rumble, and more
+- New sliders automatically appear when sounds are detected
+- Sliders fade out after 8 seconds of silence
+
+### 🎛️ Real-Time Mixer
+- Individual volume control for each discovered sound
+- Touch-to-set horizontal sliders with per-category gain
+- Glassmorphism dark UI with neon color coding:
+  - 🎙️ **Cyan** — Voice (Speech, Talking, Whispering)
+  - 🎵 **Purple** — Music (Keyboard, Singing)
+  - 🏙️ **Orange** — Urban (Traffic, Engine Rumble, Impact)
+  - 🌿 **Green** — Nature (Bird Song, Wind)
+
+### ⚡ Ultra-Low Latency
+- **Oboe** audio engine with `SharingMode::Exclusive` + `PerformanceMode::LowLatency`
+- 48kHz phone mic for maximum AI accuracy
+- C++ DSP pipeline — zero-allocation, lock-free audio processing
+- ~64ms classification interval with 300ms consensus voting
+
+### 🧠 AI Pipeline
+- **Source Separation** (4-stem TFLite model) — separates Voice, Music, Traffic, Nature
+- **Spectral Classifier** — ZCR, spectral centroid, high-frequency ratio analysis
+- **Consensus Voting** — 4-frame window, 50% threshold to prevent false detections
+- **5x Digital Pre-Amp** for enhanced microphone sensitivity
+
+---
+
+## 🏗️ Architecture
+
+```
+┌─────────────┐     ┌──────────────────────────────────────┐
+│  Phone Mic  │────▶│  Oboe (48kHz, Exclusive, LowLatency) │
+│  (Built-in) │     └──────────────┬───────────────────────┘
+└─────────────┘                    │
+                                   ▼
+                    ┌──────────────────────────┐
+                    │     AudioEngine (C++)     │
+                    │                          │
+                    │  ┌─ 5x Pre-Amp ──────┐   │
+                    │  │ processBlock()    │   │
+                    │  └──────┬────────────┘   │
+                    │         │                │
+                    │  ┌──────▼────────────┐   │
+                    │  │ Source Separation  │   │
+                    │  │ (TFLite 4-stem)   │   │
+                    │  └──────┬────────────┘   │
+                    │         │                │
+                    │  ┌──────▼────────────┐   │
+                    │  │ Spectral Features │   │
+                    │  │ ZCR + Centroid    │   │
+                    │  └──────┬────────────┘   │
+                    │         │                │
+                    │  ┌──────▼────────────┐   │
+                    │  │ Heuristic Classify │   │
+                    │  │ + Voting Window   │   │
+                    │  └──────┬────────────┘   │
+                    │         │                │
+                    │  ┌──────▼────────────┐   │
+                    │  │ Discovery Map     │   │
+                    │  │ (mutex-guarded)   │   │
+                    │  └───────────────────┘   │
+                    └────────────┬──────────────┘
+                                 │ JNI Bridge
+                    ┌────────────▼──────────────┐
+                    │   AudioModule (Java)       │
+                    │   React Native Bridge      │
+                    └────────────┬──────────────┘
+                                 │ JSON
+                    ┌────────────▼──────────────┐
+                    │   App.tsx (React Native)   │
+                    │   Dynamic FlatList UI      │
+                    │   Glassmorphism + Neon     │
+                    └───────────────────────────┘
 ```
 
-## Step 2: Build and run your app
+---
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## 📁 Project Structure
 
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+```
+SSYNC/
+├── App.tsx                          # React Native UI (Discovery Mode)
+├── index.js                         # Entry point
+├── package.json
+├── android/
+│   ├── app/
+│   │   ├── build.gradle
+│   │   └── src/main/
+│   │       ├── AndroidManifest.xml
+│   │       ├── assets/
+│   │       │   └── auramix_model.tflite    # ML model
+│   │       ├── java/com/auramixapp/
+│   │       │   ├── AudioModule.java        # JNI ↔ React bridge
+│   │       │   ├── AudioPackage.java       # RN package registration
+│   │       │   ├── MainActivity.kt
+│   │       │   └── MainApplication.kt
+│   │       ├── cpp/                        # C++ Audio Engine
+│   │       │   ├── AudioEngine.h           # Engine header
+│   │       │   ├── AudioEngine.cpp         # DSP + AI classifier
+│   │       │   ├── AudioBridge.cpp         # JNI bridge
+│   │       │   ├── OboeAudioStream.h       # Oboe header
+│   │       │   └── OboeAudioStream.cpp     # Low-latency audio I/O
+│   │       └── jni/
+│   │           ├── CMakeLists.txt          # Build config
+│   │           └── OnLoad.cpp
+│   └── gradle.properties
+└── ml/
+    └── train_and_export.py                 # TFLite model training
 ```
 
-### iOS
+---
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+## 🚀 Getting Started
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+### Prerequisites
 
-```sh
-bundle install
+- **Node.js** 18+
+- **Java JDK** 17
+- **Android SDK** (API 33+)
+- **Android NDK** (for C++ compilation)
+- **Python 3.10+** (for model training only)
+- An **Android phone** with USB debugging enabled
+
+### Installation
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/EmirhanEtem/SSYNC.git
+cd SSYNC
+
+# 2. Install Node dependencies
+npm install
+
+# 3. Build and run on device
+npx react-native run-android
 ```
 
-Then, and every time you update your native dependencies, run:
+### Build Standalone APK
 
-```sh
-bundle exec pod install
+```bash
+# Bundle JavaScript into the APK
+npx react-native bundle \
+  --platform android --dev false \
+  --entry-file index.js \
+  --bundle-output android/app/src/main/assets/index.android.bundle \
+  --assets-dest android/app/src/main/res/
+
+# Build release APK
+cd android && ./gradlew assembleRelease
+
+# Output: android/app/build/outputs/apk/release/app-release.apk
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+### Train the ML Model (Optional)
 
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+```bash
+cd ml
+pip install tensorflow numpy
+python train_and_export.py
+# Output: auramix_model.tflite → copy to android/app/src/main/assets/
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+---
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## 🔧 Configuration
 
-## Step 3: Modify your app
+### Audio Engine Constants (`AudioEngine.h`)
 
-Now that you have successfully run the app, let's make changes!
+| Constant | Default | Description |
+|----------|---------|-------------|
+| `kSampleRate` | 48000 | Microphone sample rate (Hz) |
+| `kInputPreAmp` | 5.0 | Digital input gain multiplier |
+| `kClassifyEveryN` | 8 | Classify every N audio callbacks |
+| `kVotingWindowSize` | 4 | Frames for consensus voting |
+| `kConsensusThreshold` | 0.50 | Min vote ratio to confirm detection |
+| `kConfidenceThreshold` | 0.35 | Min confidence per detection |
+| `kCooldownMs` | 8000 | Time before removing inactive slider |
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+### Debug Logging
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+```bash
+# View real-time AI detections in Logcat
+adb logcat -s AuraMixAI
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+# Example output:
+# AuraMixAI: Detected [Speech: 0.90, Voice: 0.70] | inputDb=-15.2 zcr=0.230
+# AuraMixAI: NEW DISCOVERY: [Speech] category=voice confidence=100% votes=4/4
+```
 
-## Congratulations! :tada:
+---
 
-You've successfully run and modified your React Native App. :partying_face:
+## 🛠️ Tech Stack
 
-### Now what?
+| Layer | Technology |
+|-------|-----------|
+| **Frontend** | React Native 0.84 (New Architecture) |
+| **Bridge** | JNI (Java ↔ C++) + NativeModules (JS ↔ Java) |
+| **Audio I/O** | Google Oboe (AAudio/OpenSL ES) |
+| **DSP Engine** | Custom C++17, lock-free processing |
+| **ML Inference** | TensorFlow Lite C API |
+| **Classification** | Spectral heuristics (ZCR, Centroid, HFR) |
+| **Build System** | Gradle + CMake + Metro |
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+---
 
-# Troubleshooting
+## 🤝 Contributing
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+Contributions are welcome! Please feel free to submit a Pull Request.
 
-# Learn More
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
-To learn more about React Native, take a look at the following resources:
+---
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+## 📄 License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 👤 Author
+
+**Emirhan Etem**
+- GitHub: [@EmirhanEtem](https://github.com/EmirhanEtem)
+
+---
+
+<div align="center">
+  <sub>Built with ❤️ and C++ for real-time audio</sub>
+</div>
